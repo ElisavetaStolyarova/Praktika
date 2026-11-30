@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelVault — Умная галерея</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="dropzone-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="dropzone-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <p>Отпустите изображения для загрузки</p>
+      <span>Поддерживаются JPG, PNG, WEBP, GIF до 20 МБ</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="M21 15l-5-5L5 21"/>
+          </svg>
+        </div>
+        <div>
+          <h1>PixelVault</h1>
+          <p class="subtitle">Персональное облачное медиа-хранилище</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="layoutToggle" type="button" title="Переключить вид сетки (Квадраты / Masonry)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="themeToggle" type="button" title="Сменить тему">
+          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="iconMoon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <label class="upload-btn" id="uploadLabel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Загрузить фото</span>
+          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
+        </label>
+      </div>
+    </header>
+
+    <!-- Bento-панель статистики -->
+    <section class="bento-stats" aria-label="Статистика хранилища">
+      <div class="stat-card">
+        <span class="stat-label">Всего снимков</span>
+        <strong class="stat-value" id="statTotal">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">В избранном</span>
+        <strong class="stat-value accent-pink" id="statFav">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Занято места</span>
+        <strong class="stat-value accent-cyan" id="statSize">0 Б</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Уникальных тегов</span>
+        <strong class="stat-value accent-indigo" id="statTags">0</strong>
+      </div>
+    </section>
+
+    <div class="upload-progress hidden" id="uploadProgress">
+      <div class="upload-progress-bar" id="uploadProgressBar"></div>
+    </div>
+
+    <!-- Панель управления -->
+    <section class="toolbar">
+      <div class="filter-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-filter="all">Все</button>
+        <button type="button" class="tab-btn" data-filter="fav">♥ Избранное</button>
+      </div>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="search" id="searchInput" placeholder="Поиск по названию или тегу…">
+      </div>
+
+      <select id="sortSelect" class="select-control" aria-label="Сортировка">
+        <option value="newest">Сначала новые</option>
+        <option value="oldest">Сначала старые</option>
+        <option value="name_asc">По имени (А–Я)</option>
+        <option value="size_desc">По размеру</option>
+      </select>
+    </section>
+
+    <!-- Облако тегов -->
+    <div class="tags-bar hidden" id="tagsBar"></div>
+
+    <!-- Сетка -->
+    <main id="grid" class="grid"></main>
+  </div>
+
+  <!-- Плавающая панель массовых действий -->
+  <div class="bulk-bar hidden" id="bulkBar">
+    <span id="bulkCount">Выбрано: 0</span>
+    <div class="bulk-actions">
+      <button type="button" class="btn-secondary" id="bulkClear">Снять выделение</button>
+      <button type="button" class="btn-danger" id="bulkDelete">Удалить выбранные</button>
+    </div>
+  </div>
+
+  <!-- Лайтбокс -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lb-close" id="lbClose" type="button" title="Закрыть (Esc)">✕</button>
+    <button class="lb-nav lb-prev" id="lbPrev" type="button" title="Назад (←)">‹</button>
+    <button class="lb-nav lb-next" id="lbNext" type="button" title="Вперёд (→)">›</button>
+
+    <div class="lb-content">
+      <div class="lb-media">
+        <img id="lbImage" src="" alt="">
+      </div>
+
+      <aside class="lb-sidebar">
+        <div class="lb-top-row">
+          <span class="lb-badge" id="lbDimensions">—</span>
+          <button type="button" class="fav-toggle-btn" id="lbFavBtn" title="В избранное">♥</button>
+        </div>
+
+        <div class="lb-field">
+          <label for="lbNameInput">Название файла</label>
+          <input type="text" id="lbNameInput" class="input-control">
+        </div>
+
+        <div class="lb-field">
+          <label for="lbTagsInput">Теги (через запятую)</label>
+          <input type="text" id="lbTagsInput" class="input-control" placeholder="природа, дизайн, 2026">
+        </div>
+
+        <button type="button" class="btn-primary" id="lbSaveMeta">Сохранить изменения</button>
+
+        <dl class="lb-meta">
+          <div>
+            <dt>Размер файла</dt>
+            <dd id="lbSize">—</dd>
+          </div>
+          <div>
+            <dt>Дата загрузки</dt>
+            <dd id="lbDate">—</dd>
+          </div>
+        </dl>
+
+        <div class="lb-actions">
+          <a id="lbDownload" href="#" class="btn-secondary">Скачать файл</a>
+          <button type="button" class="btn-danger" id="lbDelete">Удалить</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
